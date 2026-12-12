@@ -172,30 +172,11 @@ npm run dev
 
 ---
 
-## Screenshots (`docs/screenshots/`)
-
-- `docs/screenshots/01_meetings_notebook.png` — Meetings Notebook (Light Mode)
-- `docs/screenshots/08_dark_notebook.png` — Meetings Notebook (Dark Mode)
-- `docs/screenshots/02_meeting_notepad.png` — Fireflies Notepad & Pinned Media Player
-- `docs/screenshots/03_smart_search_intel.png` — Smart Search / Conversation Intelligence
-- `docs/screenshots/04_meeting_info_modal.png` — Meeting Info Modal
-- `docs/screenshots/05_dark_mode_notepad.png` — Dark Mode Notepad + AskFred + Action Items
-- `docs/screenshots/06_integrations.png` — Integrations Hub (Coming Soon)
-- `docs/screenshots/07_mobile_notebook.png` — Responsive Mobile Layout (390×844)
-- `docs/screenshots/mobile_home.png` — Mobile Home Dashboard & Personal Assistant
-- `docs/screenshots/mobile_capture_sheet.png` — Shared Mobile Capture Bottom Sheet
-- `docs/screenshots/mobile_notebook.png` — Mobile Week-Grouped Notebook & Channel Bar
-- `docs/screenshots/mobile_profile.png` — Mobile Profile & Storage View
-- `docs/screenshots/mobile_calendar.png` — Mobile Calendar & Local Scheduling
-- `docs/screenshots/mobile_analytics.png` — Mobile Analytics & Upgrade Preview Modal
-
----
-
 ## Known Limitations & Future Improvements
 
 - **Speech-to-Text Engine Unconfigured by Default:** `backend/app/services/transcription.py` supports optional local `faster-whisper` or `OPENAI_API_KEY`, but neither is installed/configured in the default local environment (`faster_whisper: False`, `whisper: False`). Recorded or uploaded audio/video files are saved to `backend/uploads/media/` and streamed via `GET /api/meetings/{id}/media` for real playback, and users attach/paste/upload transcripts via `POST /api/meetings/{id}/transcript` without fabricated STT output.
 - **Simulated Timeline for Transcript-Only Meetings:** Meeting 1 plays `/audio/sample_meeting.wav` and media-uploaded meetings play their stored audio/video via HTML5 `<audio>`/`<video>`, while transcript-only meetings use a clearly badged `"Simulated"` timeline.
-- **Deterministic AI & Mocked Auth:** Summaries, action items, and AskFred run deterministically in Python without external LLM keys, live meeting bot joining is simulated, and user auth is mocked (`Alex Rivera`).
+- **Deterministic AI & Mocked Auth:** Summaries, action items, and AskFred run deterministically in Python without external LLM keys, live meeting bot joining is simulated, and user auth is mocked (`Richa Kadian`).
 - **Future Improvements:** Add optional PostgreSQL migration, S3 audio storage, Whisper async STT queue, and OAuth2/JWT team workspaces.
 
 ---
