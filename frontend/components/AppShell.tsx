@@ -18,14 +18,12 @@ import {
   LogOut,
   Mic,
   Monitor,
-  Moon,
   Plus,
   Search,
   Settings,
   Smartphone,
   Smile,
   Sparkles,
-  Sun,
   Upload,
   UserPlus,
   Video,
@@ -945,20 +943,7 @@ export default function AppShell({
               )}
             </div>
 
-            {!homeHeader && (
-              <>
-                <button
-                  onClick={toggleDark}
-                  className="p-1.5 rounded-lg text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-[#1E1E26] transition"
-                  title={dark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-                  aria-label="Toggle theme"
-                >
-                  {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-                </button>
-
-                <NotificationsControl />
-              </>
-            )}
+            {!homeHeader && <NotificationsControl />}
           </div>
         </header>
 
