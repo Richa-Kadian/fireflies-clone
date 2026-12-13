@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="ff-logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="45%" stop-color="#C026D3" />
+      <stop offset="100%" stop-color="#F43F98" />
+    </linearGradient>
+  </defs>
+  <!-- Top-left square -->
+  <rect x="4" y="4" width="9.5" height="9.5" rx="2" fill="url(#ff-logo-grad)" />
+  <!-- Top-right wing with curved outer edge -->
+  <path d="M16 4h5.5A6.5 6.5 0 0 1 28 10.5v1.5a1.5 1.5 0 0 1-1.5 1.5H16a1.5 1.5 0 0 1-1.5-1.5V5.5A1.5 1.5 0 0 1 16 4z" fill="url(#ff-logo-grad)" />
+  <!-- Bottom-left stem with curved bottom-left edge -->
+  <path d="M5.5 15.5h6.5a1.5 1.5 0 0 1 1.5 1.5v9.5A1.5 1.5 0 0 1 12 28h-1.5A6.5 6.5 0 0 1 4 21.5V17a1.5 1.5 0 0 1 1.5-1.5z" fill="url(#ff-logo-grad)" />
+  <!-- Middle-right square -->
+  <rect x="15.5" y="15.5" width="8" height="8" rx="1.8" fill="#F43F98" />
+</svg>

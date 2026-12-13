@@ -11,11 +11,13 @@ import {
   Layers,
   ListChecks,
   Menu,
+  Moon,
   Play,
   Plus,
   Radio,
   Settings,
   Sparkles,
+  Sun,
   User,
   Video,
   X,
@@ -45,6 +47,7 @@ import {
   TasksDrawer,
   type AssistantPrefs,
 } from "@/components/PersonalAssistantDrawers";
+import { useTheme } from "@/components/ThemeContext";
 import { useToast } from "@/components/ToastContext";
 import { api } from "@/lib/api";
 import type {
@@ -81,6 +84,7 @@ function formatSummaryPreview(raw: string): string {
 function FirefliesHomeContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { dark, toggleDark } = useTheme();
   const { toast } = useToast();
 
   const [section, setSection] = useState<HomeSection>("chat");
@@ -579,7 +583,7 @@ function FirefliesHomeContent() {
       {/* Mobile Hamburger Workspace Drawer */}
       {menuOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 md:hidden flex"
+          className="fixed inset-0 z-50 bg-black/50 sm:hidden flex"
           onClick={() => setMenuOpen(false)}
         >
           <div
@@ -652,6 +656,26 @@ function FirefliesHomeContent() {
                   <Settings className="w-4 h-4 text-[var(--text-muted)]" />
                   Settings
                 </Link>
+                <button
+                  type="button"
+                  onClick={toggleDark}
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[var(--bg-muted)] transition text-left"
+                >
+                  <span className="flex items-center gap-2.5">
+                    {dark ? (
+                      <Sun className="w-4 h-4 text-amber-400" />
+                    ) : (
+                      <Moon className="w-4 h-4 text-[var(--text-muted)]" />
+                    )}
+                    <span>Theme</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#F1EFFD] dark:bg-[#252038] text-[#5B45F8] dark:text-[#9F8CFF] font-semibold">
+                      BETA
+                    </span>
+                  </span>
+                  <span className="text-xs text-[var(--text-muted)]">
+                    {dark ? "Dark" : "Light"}
+                  </span>
+                </button>
               </div>
             </div>
           </div>

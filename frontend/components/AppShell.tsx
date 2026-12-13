@@ -827,15 +827,12 @@ export default function AppShell({
                   )}
                 </div>
 
-                <Link
-                  href="/upgrade"
-                  className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:opacity-90 transition"
-                >
+                <div className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-zinc-300 select-none cursor-default">
                   <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-[#193B24] text-emerald-700 dark:text-[#4ADE80] font-semibold text-[11px] leading-none">
                     3
                   </span>
                   <span>Free meetings</span>
-                </Link>
+                </div>
 
                 <Link
                   href="/upgrade"

@@ -9,15 +9,18 @@ import {
   Hash,
   LogOut,
   Mic,
+  Moon,
   PlaySquare,
   Send,
   Settings,
+  Sun,
   Upload,
   X,
   Zap,
 } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import CreateMeetingModal from "@/components/CreateMeetingModal";
+import { useTheme } from "@/components/ThemeContext";
 import { useToast } from "@/components/ToastContext";
 import { api } from "@/lib/api";
 import { formatDuration, formatMeetingDate } from "@/lib/format";
@@ -28,6 +31,7 @@ type ProfileDrawerKind = "status" | "uploads" | "recordings" | "topics" | null;
 function ProfileContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { dark, toggleDark } = useTheme();
   const { toast } = useToast();
 
   const from = searchParams.get("from");
@@ -206,6 +210,25 @@ function ProfileContent() {
                 Settings
               </span>
             </Link>
+
+            <button
+              type="button"
+              onClick={toggleDark}
+              className="w-full flex items-center gap-3.5 px-4 py-3.5 hover:bg-[var(--bg-muted)] transition text-left"
+            >
+              {dark ? (
+                <Sun className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4 text-[var(--text-secondary)]" />
+              )}
+              <span className="text-sm font-medium text-[var(--text-primary)] flex-1 flex items-center gap-2">
+                <span>Theme</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#F1EFFD] dark:bg-[#252038] text-[#5B45F8] dark:text-[#9F8CFF] font-semibold">
+                  BETA
+                </span>
+              </span>
+              <span className="text-xs text-[var(--text-muted)]">{dark ? "Dark" : "Light"}</span>
+            </button>
 
             <button
               type="button"
