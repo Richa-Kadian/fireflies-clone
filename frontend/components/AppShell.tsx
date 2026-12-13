@@ -18,7 +18,6 @@ import {
   LogOut,
   Mic,
   Monitor,
-  Plus,
   Search,
   Settings,
   Smartphone,
@@ -676,6 +675,8 @@ export default function AppShell({
 
           {/* Right Action Controls */}
           <div className="flex items-center gap-2 shrink-0">
+            {headerRight}
+
             <div ref={searchRef} className="relative flex items-center">
               {homeSearchOpen ? (
                 <div className="relative w-52 sm:w-64">
@@ -756,40 +757,23 @@ export default function AppShell({
               )}
             </div>
 
-            {homeHeader && (
-              <>
+            <div className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-zinc-300 select-none cursor-default">
+              <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-[#193B24] text-emerald-700 dark:text-[#4ADE80] font-semibold text-[11px] leading-none">
+                3
+              </span>
+              <span>Free meetings</span>
+            </div>
 
-                <div className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-zinc-300 select-none cursor-default">
-                  <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-[#193B24] text-emerald-700 dark:text-[#4ADE80] font-semibold text-[11px] leading-none">
-                    3
-                  </span>
-                  <span>Free meetings</span>
-                </div>
+            <Link
+              href="/upgrade"
+              className="hidden lg:inline-flex items-center px-2.5 py-1 rounded-md border border-emerald-600/40 bg-emerald-50 dark:bg-emerald-950/25 text-emerald-700 dark:text-emerald-400 text-xs font-medium hover:bg-emerald-100 dark:hover:bg-emerald-950/40 transition"
+            >
+              Upgrade
+            </Link>
 
-                <Link
-                  href="/upgrade"
-                  className="hidden lg:inline-flex items-center px-2.5 py-1 rounded-md border border-emerald-600/40 bg-emerald-50 dark:bg-emerald-950/25 text-emerald-700 dark:text-emerald-400 text-xs font-medium hover:bg-emerald-100 dark:hover:bg-emerald-950/40 transition"
-                >
-                  Upgrade
-                </Link>
+            <span className="hidden lg:block h-4 w-px bg-[#EAECF0] dark:bg-[#24242C]" />
 
-                <span className="hidden lg:block h-4 w-px bg-[#EAECF0] dark:bg-[#24242C]" />
-              </>
-            )}
-
-            {headerRight}
-
-            {!homeHeader && (
-              <button
-                onClick={() => setInviteOpen(true)}
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#2A2A32] text-xs font-medium text-[#5B45F8] dark:text-[#9F8CFF] hover:bg-slate-50 dark:hover:bg-[#1E1E26] transition"
-              >
-                <UserPlus className="w-3.5 h-3.5" />
-                Invite
-              </button>
-            )}
-
-            {homeHeader && <NotificationsControl />}
+            <NotificationsControl />
 
             <div ref={captureMenuRef} className="relative">
               <button
@@ -799,18 +783,9 @@ export default function AppShell({
                 aria-haspopup="menu"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#6E4AFF] hover:bg-[#5B45F8] text-white text-xs font-semibold shadow-2xs transition"
               >
-                {homeHeader ? (
-                  <>
-                    <Video className="w-3.5 h-3.5" />
-                    <span>Capture</span>
-                    <ChevronDown className="w-3.5 h-3.5 opacity-80" />
-                  </>
-                ) : (
-                  <>
-                    <Plus className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Capture</span>
-                  </>
-                )}
+                <Video className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Capture</span>
+                <ChevronDown className="w-3.5 h-3.5 opacity-80" />
               </button>
 
               {captureMenuOpen && (
@@ -876,8 +851,6 @@ export default function AppShell({
                 </div>
               )}
             </div>
-
-            {!homeHeader && <NotificationsControl />}
           </div>
         </header>
 
