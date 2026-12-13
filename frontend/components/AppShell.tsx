@@ -110,12 +110,15 @@ export default function AppShell({
     function onKeyDown(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        searchInputRef.current?.focus();
+        setHomeSearchOpen(true);
         setSearchFocused(true);
+        requestAnimationFrame(() => searchInputRef.current?.focus());
       }
       if (e.key === "Escape") {
         setProfileMenuOpen(false);
         setCaptureMenuOpen(false);
+        setSearchFocused(false);
+        setHomeSearchOpen(false);
       }
     }
     window.addEventListener("keydown", onKeyDown);
@@ -140,6 +143,7 @@ export default function AppShell({
     function handleClickOutside(e: MouseEvent) {
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
         setSearchFocused(false);
+        setHomeSearchOpen(false);
       }
       if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
         setProfileMenuOpen(false);
@@ -670,160 +674,90 @@ export default function AppShell({
             <div className="flex-1" />
           )}
 
-          {/* Center Global Search Bar with Ctrl + K (non-home pages) */}
-          {!homeHeader && (
-            <div ref={searchRef} className="relative flex-1 max-w-md min-w-0">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={globalQuery}
-                onFocus={() => setSearchFocused(true)}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setGlobalQuery(val);
-                  if (val.trim().length < 2) setGlobalHits([]);
-                }}
-                placeholder="Search by title or keyword"
-                className="w-full pl-8 pr-8 sm:pr-16 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#2A2A32] bg-[#F9FAFB] dark:bg-[#1A1A20] text-xs focus:outline-none focus:ring-2 focus:ring-[#6E4AFF]"
-              />
-              {globalQuery ? (
-                <button
-                  onClick={() => {
-                    setGlobalQuery("");
-                    setGlobalHits([]);
-                  }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              ) : (
-                <span className="hidden sm:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400 px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#2A2A32] bg-white dark:bg-[#141418]">
-                  Ctrl + K
-                </span>
-              )}
-
-              {searchFocused && globalQuery.trim().length >= 2 && (
-                <div className="absolute left-0 right-0 mt-1.5 rounded-xl border border-[#EAECF0] dark:border-[#2A2A32] bg-white dark:bg-[#1A1A20] shadow-xl max-h-80 overflow-y-auto z-50">
-                  {globalHits.length === 0 ? (
-                    <div className="p-4 text-xs text-slate-500 text-center">
-                      No transcript matches found for &ldquo;{globalQuery}&rdquo;
-                    </div>
-                  ) : (
-                    <div className="divide-y divide-slate-100 dark:divide-[#24242C]">
-                      {globalHits.map((hit) => (
-                        <button
-                          key={hit.segment_id}
-                          onClick={() => {
-                            setSearchFocused(false);
-                            router.push(`/meetings/${hit.meeting_id}?t=${Math.floor(hit.start_time)}`);
-                          }}
-                          className="w-full text-left px-4 py-2.5 hover:bg-[#F1EFFD]/70 dark:hover:bg-[#23203A] transition"
-                        >
-                          <div className="flex items-center justify-between text-xs font-semibold text-[#5B45F8] dark:text-[#9F8CFF]">
-                            <span className="truncate">{hit.meeting_title}</span>
-                            <span className="font-mono text-[11px] text-slate-400 shrink-0 ml-2">
-                              {formatTimestamp(hit.start_time)}
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-600 dark:text-zinc-300 mt-0.5 line-clamp-2">
-                            <span className="font-medium text-slate-800 dark:text-white">
-                              {hit.speaker_name}:
-                            </span>{" "}
-                            {hit.text}
-                          </p>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
           {/* Right Action Controls */}
           <div className="flex items-center gap-2 shrink-0">
-            {homeHeader && (
-              <>
-                <div ref={searchRef} className="relative flex items-center">
-                  {homeSearchOpen ? (
-                    <div className="relative w-52 sm:w-64">
-                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        ref={searchInputRef}
-                        type="text"
-                        autoFocus
-                        value={globalQuery}
-                        onFocus={() => setSearchFocused(true)}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setGlobalQuery(val);
-                          if (val.trim().length < 2) setGlobalHits([]);
-                        }}
-                        placeholder="Search transcripts..."
-                        className="w-full pl-8 pr-7 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#2A2A32] bg-[#F9FAFB] dark:bg-[#1A1A20] text-xs focus:outline-none focus:ring-2 focus:ring-[#6E4AFF]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setHomeSearchOpen(false);
-                          setGlobalQuery("");
-                          setGlobalHits([]);
-                        }}
-                        aria-label="Close search"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                      {searchFocused && globalQuery.trim().length >= 2 && (
-                        <div className="absolute right-0 left-0 mt-1.5 rounded-xl border border-[#EAECF0] dark:border-[#2A2A32] bg-white dark:bg-[#1A1A20] shadow-xl max-h-80 overflow-y-auto z-50">
-                          {globalHits.length === 0 ? (
-                            <div className="p-4 text-xs text-slate-500 text-center">
-                              No transcript matches found
-                            </div>
-                          ) : (
-                            <div className="divide-y divide-slate-100 dark:divide-[#24242C]">
-                              {globalHits.map((hit) => (
-                                <button
-                                  key={hit.segment_id}
-                                  onClick={() => {
-                                    setSearchFocused(false);
-                                    setHomeSearchOpen(false);
-                                    router.push(`/meetings/${hit.meeting_id}?t=${Math.floor(hit.start_time)}`);
-                                  }}
-                                  className="w-full text-left px-3 py-2 hover:bg-[#F1EFFD]/70 dark:hover:bg-[#23203A] transition"
-                                >
-                                  <div className="flex items-center justify-between text-xs font-semibold text-[#5B45F8] dark:text-[#9F8CFF]">
-                                    <span className="truncate">{hit.meeting_title}</span>
-                                    <span className="font-mono text-[11px] text-slate-400 shrink-0 ml-2">
-                                      {formatTimestamp(hit.start_time)}
-                                    </span>
-                                  </div>
-                                  <p className="text-[11px] text-slate-600 dark:text-zinc-300 mt-0.5 line-clamp-1">
-                                    {hit.speaker_name}: {hit.text}
-                                  </p>
-                                </button>
-                              ))}
-                            </div>
-                          )}
+            <div ref={searchRef} className="relative flex items-center">
+              {homeSearchOpen ? (
+                <div className="relative w-52 sm:w-64">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    autoFocus
+                    value={globalQuery}
+                    onFocus={() => setSearchFocused(true)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setGlobalQuery(val);
+                      if (val.trim().length < 2) setGlobalHits([]);
+                    }}
+                    placeholder="Search transcripts..."
+                    className="w-full pl-8 pr-7 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#2A2A32] bg-[#F9FAFB] dark:bg-[#1A1A20] text-xs focus:outline-none focus:ring-2 focus:ring-[#6E4AFF]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHomeSearchOpen(false);
+                      setGlobalQuery("");
+                      setGlobalHits([]);
+                    }}
+                    aria-label="Close search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                  {searchFocused && globalQuery.trim().length >= 2 && (
+                    <div className="absolute right-0 left-0 mt-1.5 rounded-xl border border-[#EAECF0] dark:border-[#2A2A32] bg-white dark:bg-[#1A1A20] shadow-xl max-h-80 overflow-y-auto z-50">
+                      {globalHits.length === 0 ? (
+                        <div className="p-4 text-xs text-slate-500 text-center">
+                          No transcript matches found
+                        </div>
+                      ) : (
+                        <div className="divide-y divide-slate-100 dark:divide-[#24242C]">
+                          {globalHits.map((hit) => (
+                            <button
+                              key={hit.segment_id}
+                              onClick={() => {
+                                setSearchFocused(false);
+                                setHomeSearchOpen(false);
+                                router.push(`/meetings/${hit.meeting_id}?t=${Math.floor(hit.start_time)}`);
+                              }}
+                              className="w-full text-left px-3 py-2 hover:bg-[#F1EFFD]/70 dark:hover:bg-[#23203A] transition"
+                            >
+                              <div className="flex items-center justify-between text-xs font-semibold text-[#5B45F8] dark:text-[#9F8CFF]">
+                                <span className="truncate">{hit.meeting_title}</span>
+                                <span className="font-mono text-[11px] text-slate-400 shrink-0 ml-2">
+                                  {formatTimestamp(hit.start_time)}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-600 dark:text-zinc-300 mt-0.5 line-clamp-1">
+                                {hit.speaker_name}: {hit.text}
+                              </p>
+                            </button>
+                          ))}
                         </div>
                       )}
                     </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setHomeSearchOpen(true);
-                        setSearchFocused(true);
-                      }}
-                      title="Search transcripts (Ctrl + K)"
-                      aria-label="Open global search"
-                      className="p-1.5 rounded-lg text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-[#1E1E26] transition"
-                    >
-                      <Search className="w-4 h-4" />
-                    </button>
                   )}
                 </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHomeSearchOpen(true);
+                    setSearchFocused(true);
+                  }}
+                  title="Search transcripts (Ctrl + K)"
+                  aria-label="Open global search"
+                  className="p-1.5 rounded-lg text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-[#1E1E26] transition"
+                >
+                  <Search className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            {homeHeader && (
+              <>
 
                 <div className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-zinc-300 select-none cursor-default">
                   <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-[#193B24] text-emerald-700 dark:text-[#4ADE80] font-semibold text-[11px] leading-none">
