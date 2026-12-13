@@ -1,6 +1,10 @@
 import type {
   ActionItem,
   AskFredResponse,
+  ChatConversation,
+  ChatConversationSummary,
+  DailyBriefConfig,
+  DemoBot,
   GlobalSearchHit,
   MeetingDetail,
   MeetingListItem,
@@ -153,7 +157,14 @@ export const api = {
 
   createActionItem(
     meetingId: number,
-    payload: { text: string; assignee?: string; due_date?: string }
+    payload: {
+      text: string;
+      description?: string;
+      status?: string;
+      assignee?: string;
+      due_date?: string;
+      is_completed?: boolean;
+    }
   ): Promise<ActionItem> {
     return request<ActionItem>(`/api/meetings/${meetingId}/action-items`, {
       method: "POST",
@@ -161,9 +172,35 @@ export const api = {
     });
   },
 
+  listAllTasks(): Promise<ActionItem[]> {
+    return request<ActionItem[]>("/api/tasks");
+  },
+
+  createStandaloneTask(payload: {
+    text: string;
+    description?: string;
+    status?: string;
+    assignee?: string;
+    due_date?: string;
+    is_completed?: boolean;
+    meeting_id?: number;
+  }): Promise<ActionItem> {
+    return request<ActionItem>("/api/tasks", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
   updateActionItem(
     itemId: number,
-    payload: { text?: string; assignee?: string; due_date?: string; is_completed?: boolean }
+    payload: {
+      text?: string;
+      description?: string;
+      status?: string;
+      assignee?: string;
+      due_date?: string;
+      is_completed?: boolean;
+    }
   ): Promise<ActionItem> {
     return request<ActionItem>(`/api/action-items/${itemId}`, {
       method: "PATCH",
@@ -246,6 +283,7 @@ export const api = {
       duration_minutes?: number;
       meeting_link?: string;
       participants_text?: string;
+      talking_points?: string;
       status?: string;
     }
   ): Promise<ScheduledMeeting> {
@@ -257,5 +295,62 @@ export const api = {
 
   deleteScheduledMeeting(id: number): Promise<void> {
     return request<void>(`/api/scheduled-meetings/${id}`, { method: "DELETE" });
+  },
+
+  listChats(): Promise<ChatConversationSummary[]> {
+    return request<ChatConversationSummary[]>("/api/chats");
+  },
+
+  createChat(payload: { question: string; meeting_id?: number }): Promise<ChatConversation> {
+    return request<ChatConversation>("/api/chats", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  getChat(chatId: number): Promise<ChatConversation> {
+    return request<ChatConversation>(`/api/chats/${chatId}`);
+  },
+
+  appendChatMessage(
+    chatId: number,
+    payload: { question: string; meeting_id?: number }
+  ): Promise<ChatConversation> {
+    return request<ChatConversation>(`/api/chats/${chatId}/messages`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteChat(chatId: number): Promise<void> {
+    return request<void>(`/api/chats/${chatId}`, { method: "DELETE" });
+  },
+
+  getDailyBriefConfig(): Promise<DailyBriefConfig> {
+    return request<DailyBriefConfig>("/api/daily-brief/config");
+  },
+
+  updateDailyBriefConfig(
+    payload: Partial<Omit<DailyBriefConfig, "id" | "updated_at">>
+  ): Promise<DailyBriefConfig> {
+    return request<DailyBriefConfig>("/api/daily-brief/config", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  listBots(): Promise<DemoBot[]> {
+    return request<DemoBot[]>("/api/bots");
+  },
+
+  createBot(payload: { name: string; role: string; prompt: string }): Promise<DemoBot> {
+    return request<DemoBot>("/api/bots", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteBot(botId: number): Promise<void> {
+    return request<void>(`/api/bots/${botId}`, { method: "DELETE" });
   },
 };

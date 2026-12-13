@@ -88,6 +88,8 @@ export default function VoiceAgentsPage() {
     "Screen candidates for a remote sales role and score each one"
   );
   const [selectedAgent, setSelectedAgent] = useState("Auto");
+  const [agentMenuOpen, setAgentMenuOpen] = useState(false);
+  const [modeMenuOpen, setModeMenuOpen] = useState(false);
   const [createdPreview, setCreatedPreview] = useState<string | null>(null);
   const [liveBotOpen, setLiveBotOpen] = useState(false);
 
@@ -111,15 +113,46 @@ export default function VoiceAgentsPage() {
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setLiveBotOpen(true)}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-secondary)] hover:border-[#6E4AFF] transition"
-              >
-                <Video className="w-3.5 h-3.5 text-[#6E4AFF]" />
-                <span>Invite Fred Bot</span>
-              </button>
+            <div className="flex items-center gap-2 relative">
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setAgentMenuOpen((o) => !o)}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-secondary)] hover:border-[#6E4AFF] transition"
+                >
+                  <span>Switch voice agent</span>
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </button>
+                {agentMenuOpen && (
+                  <div className="absolute right-0 mt-1.5 w-56 rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] shadow-xl p-1.5 z-30 text-xs space-y-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAgentMenuOpen(false);
+                        setLiveBotOpen(true);
+                      }}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-[var(--bg-muted)] text-left font-medium text-[#6E4AFF]"
+                    >
+                      <Video className="w-3.5 h-3.5" />
+                      <span>Invite Fred Bot to Live Call</span>
+                    </button>
+                    {AGENT_TEMPLATES.slice(0, 3).map((tpl) => (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => {
+                          setPrompt(tpl.prompt);
+                          setCreatedPreview(null);
+                          setAgentMenuOpen(false);
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--bg-muted)] text-[var(--text-primary)]"
+                      >
+                        {tpl.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => {
@@ -166,17 +199,38 @@ export default function VoiceAgentsPage() {
                 </button>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSelectedAgent((a) => (a === "Auto" ? "Structured" : "Auto"))
-                  }
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]"
-                >
-                  <span>{selectedAgent}</span>
-                  <ChevronDown className="w-3 h-3" />
-                </button>
+              <div className="flex items-center gap-2 relative">
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setModeMenuOpen((o) => !o)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]"
+                  >
+                    <span>{selectedAgent}</span>
+                    <ChevronDown className="w-3 h-3" />
+                  </button>
+                  {modeMenuOpen && (
+                    <div className="absolute right-0 bottom-full mb-1.5 w-36 rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] shadow-xl p-1 z-30 text-xs">
+                      {["Auto", "Structured", "Conversational"].map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => {
+                            setSelectedAgent(m);
+                            setModeMenuOpen(false);
+                          }}
+                          className={`w-full text-left px-2.5 py-1.5 rounded-lg ${
+                            selectedAgent === m
+                              ? "bg-[#F1EFFD] dark:bg-[#23203A] text-[#6E4AFF] font-semibold"
+                              : "hover:bg-[var(--bg-muted)]"
+                          }`}
+                        >
+                          {m}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={() => toast("Live voice microphone is simulated in this demo.", "info")}

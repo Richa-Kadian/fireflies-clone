@@ -71,6 +71,8 @@ def update_scheduled_meeting(
         entry.meeting_link = link or None
     if payload.participants_text is not None:
         entry.participants_text = payload.participants_text.strip() or None
+    if payload.talking_points is not None:
+        entry.talking_points = payload.talking_points.strip() or None
     if payload.status is not None:
         entry.status = payload.status.strip()
     db.commit()

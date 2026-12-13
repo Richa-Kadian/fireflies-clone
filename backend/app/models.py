@@ -108,8 +108,10 @@ class ActionItem(Base):
     __tablename__ = "action_items"
 
     id = Column(Integer, primary_key=True, index=True)
-    meeting_id = Column(Integer, ForeignKey("meetings.id", ondelete="CASCADE"), nullable=False, index=True)
+    meeting_id = Column(Integer, ForeignKey("meetings.id", ondelete="CASCADE"), nullable=True, index=True)
     text = Column(Text, nullable=False)
+    description = Column(Text, nullable=True)
+    status = Column(String(32), nullable=False, default="todo")
     assignee = Column(String(120), nullable=True)
     due_date = Column(String(64), nullable=True)
     is_completed = Column(Boolean, nullable=False, default=False)
@@ -175,5 +177,67 @@ class ScheduledMeeting(Base):
     duration_minutes = Column(Integer, nullable=False, default=30)
     meeting_link = Column(String(512), nullable=True)
     participants_text = Column(Text, nullable=True)
+    talking_points = Column(Text, nullable=True)
     status = Column(String(40), nullable=False, default="upcoming")
+    created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
+class ChatConversation(Base):
+    __tablename__ = "chat_conversations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(200), nullable=False)
+    meeting_id = Column(Integer, ForeignKey("meetings.id", ondelete="SET NULL"), nullable=True, index=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
+
+    messages = relationship(
+        "ChatMessage",
+        back_populates="conversation",
+        cascade="all, delete-orphan",
+        order_by="ChatMessage.id",
+    )
+
+
+class ChatMessage(Base):
+    __tablename__ = "chat_messages"
+
+    id = Column(Integer, primary_key=True, index=True)
+    conversation_id = Column(
+        Integer,
+        ForeignKey("chat_conversations.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    role = Column(String(24), nullable=False)  # user | assistant
+    content = Column(Text, nullable=False)
+    citations_json = Column(Text, nullable=True)
+    meeting_id = Column(Integer, nullable=True)
+    meeting_title = Column(String(255), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+    conversation = relationship("ChatConversation", back_populates="messages")
+
+
+class DailyBriefConfig(Base):
+    __tablename__ = "daily_brief_config"
+
+    id = Column(Integer, primary_key=True, index=True)
+    enabled = Column(Boolean, nullable=False, default=True)
+    trigger_mode = Column(String(64), nullable=False, default="On schedule")
+    frequency = Column(String(32), nullable=False, default="Daily")
+    schedule_time = Column(String(16), nullable=False, default="08:00 AM")
+    scope = Column(String(64), nullable=False, default="My meetings")
+    send_to_email = Column(Boolean, nullable=False, default=False)
+    send_to_slack = Column(Boolean, nullable=False, default=False)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
+
+
+class DemoBot(Base):
+    __tablename__ = "demo_bots"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(160), nullable=False)
+    role = Column(String(80), nullable=False, default="Account Executive")
+    prompt = Column(Text, nullable=False)
     created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)

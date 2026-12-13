@@ -37,8 +37,11 @@ export interface TranscriptSegment {
 
 export interface ActionItem {
   id: number;
-  meeting_id: number;
+  meeting_id?: number | null;
+  meeting_title?: string | null;
   text: string;
+  description?: string | null;
+  status?: "todo" | "in_progress" | "done" | string;
   assignee?: string | null;
   due_date?: string | null;
   is_completed: boolean;
@@ -129,6 +132,59 @@ export interface ScheduledMeeting {
   duration_minutes: number;
   meeting_link?: string | null;
   participants_text?: string | null;
+  talking_points?: string | null;
   status: string;
+  created_at: string;
+}
+
+export interface ChatCitation {
+  meeting_id?: number;
+  meeting_title?: string;
+  segment_id: number;
+  speaker: string;
+  timestamp: string;
+  start_time: number;
+}
+
+export interface ChatMessage {
+  id: number;
+  conversation_id: number;
+  role: "user" | "assistant" | string;
+  content: string;
+  citations: ChatCitation[];
+  meeting_id?: number | null;
+  meeting_title?: string | null;
+  created_at: string;
+}
+
+export interface ChatConversationSummary {
+  id: number;
+  title: string;
+  meeting_id?: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ChatConversation extends ChatConversationSummary {
+  messages: ChatMessage[];
+}
+
+export interface DailyBriefConfig {
+  id: number;
+  enabled: boolean;
+  trigger_mode: string;
+  frequency: string;
+  schedule_time: string;
+  scope: string;
+  send_to_email: boolean;
+  send_to_slack: boolean;
+  updated_at: string;
+}
+
+export interface DemoBot {
+  id: number;
+  name: string;
+  role: string;
+  prompt: string;
   created_at: string;
 }

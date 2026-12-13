@@ -231,7 +231,7 @@ def test_media_upload_streaming_and_named_action_extraction():
         assert "### Meeting Scope" in (att_data["summary_overview"] or "")
         assignees = {a["assignee"]: a for a in att_data["action_items"]}
         assert "Rahul" in assignees
-        assert assignees["Rahul"]["due_date"] == "December 16"
+        assert assignees["Rahul"]["due_date"].endswith("-12-16")
         assert "Priya" in assignees
 
         # Delete meeting & confirm media endpoint returns 404
@@ -380,7 +380,7 @@ def test_media_upload_streaming_and_named_action_extraction():
         assert "### Meeting Scope" in (att_data["summary_overview"] or "")
         assignees = {a["assignee"]: a for a in att_data["action_items"]}
         assert "Rahul" in assignees
-        assert assignees["Rahul"]["due_date"] == "December 16"
+        assert assignees["Rahul"]["due_date"].endswith("-12-16")
         assert "Priya" in assignees
 
         # Delete meeting & confirm media endpoint returns 404
@@ -433,3 +433,89 @@ def test_scheduled_meetings_crud():
         assert client.delete(f"/api/scheduled-meetings/{sid}").status_code == 204
         listed_after = client.get("/api/scheduled-meetings").json()
         assert not any(item["id"] == sid for item in listed_after)
+
+
+def test_action_item_extraction_accuracy_and_dedup():
+    with TestClient(app) as client:
+        transcript = (
+            "00:00 Richa Kadian: Today we are discussing the development of our college website.\n"
+            "00:15 Richa Kadian: We will use Next.js for the frontend and FastAPI for the backend.\n"
+            "00:30 Rahul: I will complete the login page by December 18.\n"
+            "00:45 Priya: I will design the dashboard by December 19.\n"
+            "01:00 Aman: Our total project budget is 15000 rupees.\n"
+            "01:15 Richa Kadian: Nitin, please complete the database integration by December 20.\n"
+            "01:30 Nitin: I will complete the database integration by December 20.\n"
+            "01:45 Rahul: We need to test all API endpoints before deployment.\n"
+            "02:00 Priya: I will prepare the testing documentation by December 21.\n"
+        )
+        res = client.post(
+            "/api/meetings",
+            json={
+                "title": "Regression Extraction Test",
+                "date": "2026-12-13T10:00:00Z",
+                "raw_transcript": transcript,
+            },
+        )
+        assert res.status_code == 201
+        data = res.json()
+        mid = data["id"]
+        items = data["action_items"]
+        texts = [i["text"] for i in items]
+
+        # 1. No truncated "Use Next"
+        assert not any(t.strip().lower() == "use next" for t in texts)
+        # 2. Deduplicated Nitin task (should appear only once)
+        db_tasks = [i for i in items if "database integration" in i["text"].lower()]
+        assert len(db_tasks) == 1
+        assert db_tasks[0]["assignee"] == "Nitin"
+        assert db_tasks[0]["due_date"] == "2026-12-20"
+        # 3. Priya's 02:00 testing documentation task included with due date
+        doc_tasks = [i for i in items if "testing documentation" in i["text"].lower()]
+        assert len(doc_tasks) == 1
+        assert doc_tasks[0]["assignee"] == "Priya"
+        assert doc_tasks[0]["due_date"] == "2026-12-21"
+        # 4. Collective statement assigned to Team, not Rahul
+        api_tasks = [i for i in items if "api endpoints" in i["text"].lower()]
+        assert len(api_tasks) == 1
+        assert api_tasks[0]["assignee"] == "Team"
+        assert api_tasks[0]["due_date"] is None
+        # 5. Meaningful chapter titles (no "Today & Discussing" or "December & Design")
+        topic_titles = [t["title"] for t in data["topics"]]
+        assert not any("Today &" in t or "December &" in t or "Final &" in t for t in topic_titles)
+
+        # Safe regeneration preserves manually edited & completed tasks
+        first_id = items[0]["id"]
+        patched = client.patch(
+            f"/api/action-items/{first_id}",
+            json={"text": "Custom Manual Task Title", "assignee": "Aman", "due_date": "2026-12-22", "is_completed": True},
+        )
+        assert patched.status_code == 200
+        regen = client.post(f"/api/meetings/{mid}/regenerate-summary")
+        assert regen.status_code == 200
+        regen_items = {i["id"]: i for i in regen.json()["action_items"]}
+        assert first_id in regen_items
+        assert regen_items[first_id]["text"] == "Custom Manual Task Title"
+        assert regen_items[first_id]["is_completed"] is True
+
+        assert client.delete(f"/api/meetings/{mid}").status_code == 204
+
+
+def test_chat_persistence_and_context_routing():
+    with TestClient(app) as client:
+        c1 = client.post("/api/chats", json={"question": "What can you help me with?"})
+        assert c1.status_code == 201
+        cid = c1.json()["id"]
+        assert c1.json()["title"] == "Ways I can help"
+        assert "Summarize meetings" in c1.json()["messages"][1]["content"]
+
+        # Follow-up message
+        c2 = client.post(f"/api/chats/{cid}/messages", json={"question": "List my meetings"})
+        assert c2.status_code == 200
+        assert len(c2.json()["messages"]) == 4
+
+        # Retrieve persisted conversation
+        fetched = client.get(f"/api/chats/{cid}")
+        assert fetched.status_code == 200
+        assert len(fetched.json()["messages"]) == 4
+
+        assert client.delete(f"/api/chats/{cid}").status_code == 204

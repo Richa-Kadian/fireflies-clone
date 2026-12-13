@@ -30,6 +30,7 @@ from ..services.transcript_parser import (
     AVATAR_COLORS,
     generate_ai_insights,
     parse_raw_transcript,
+    task_dedup_key,
 )
 from ..services.transcription import transcribe_media_file
 
@@ -78,7 +79,9 @@ def _create_meeting_record(
     parsed_segments: List[dict],
     summary_overview: Optional[str] = None,
 ) -> Meeting:
-    overview, ai_actions, ai_topics, ai_keywords = generate_ai_insights(title, parsed_segments)
+    overview, ai_actions, ai_topics, ai_keywords = generate_ai_insights(
+        title, parsed_segments, meeting_date=date or datetime.now(timezone.utc)
+    )
 
     if duration_seconds is None:
         if parsed_segments:
@@ -541,7 +544,9 @@ def regenerate_summary(
         }
         for s in meeting.transcript_segments
     ]
-    overview, ai_actions, ai_topics, ai_keywords = generate_ai_insights(meeting.title, seg_dicts)
+    overview, ai_actions, ai_topics, ai_keywords = generate_ai_insights(
+        meeting.title, seg_dicts, meeting_date=meeting.date
+    )
     meeting.summary_overview = overview
     db.query(MeetingTopic).filter(MeetingTopic.meeting_id == meeting_id).delete()
     for idx, topic in enumerate(ai_topics):
@@ -554,18 +559,39 @@ def regenerate_summary(
                 order_index=idx,
             )
         )
-    if replace_action_items or len(meeting.action_items) == 0:
-        db.query(ActionItem).filter(ActionItem.meeting_id == meeting_id).delete()
+    if replace_action_items:
+        # Preserve completed / manually completed items; replace only incomplete auto items
+        completed_keys = {
+            task_dedup_key(a.text) for a in meeting.action_items if a.is_completed
+        }
+        db.query(ActionItem).filter(
+            ActionItem.meeting_id == meeting_id, ActionItem.is_completed == False
+        ).delete()
         for act in ai_actions:
-            db.add(
-                ActionItem(
-                    meeting_id=meeting_id,
-                    text=act["text"],
-                    assignee=act["assignee"],
-                    due_date=act["due_date"],
-                    is_completed=act["is_completed"],
+            if task_dedup_key(act["text"]) not in completed_keys:
+                db.add(
+                    ActionItem(
+                        meeting_id=meeting_id,
+                        text=act["text"],
+                        assignee=act["assignee"],
+                        due_date=act["due_date"],
+                        is_completed=False,
+                    )
                 )
-            )
+    else:
+        existing_keys = {task_dedup_key(a.text) for a in meeting.action_items}
+        for act in ai_actions:
+            if task_dedup_key(act["text"]) not in existing_keys:
+                existing_keys.add(task_dedup_key(act["text"]))
+                db.add(
+                    ActionItem(
+                        meeting_id=meeting_id,
+                        text=act["text"],
+                        assignee=act["assignee"],
+                        due_date=act["due_date"],
+                        is_completed=False,
+                    )
+                )
     db.query(MeetingTag).filter(MeetingTag.meeting_id == meeting_id, MeetingTag.kind == "keyword").delete()
     for kw in ai_keywords:
         db.add(MeetingTag(meeting_id=meeting_id, name=kw, kind="keyword"))

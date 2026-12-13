@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from .database import Base, SessionLocal, engine, ensure_meeting_media_columns, get_db
 from .models import Feedback, Meeting
-from .routers import action_items, calendar, meetings, segments
+from .routers import action_items, calendar, chats, meetings, segments
 from .schemas import FeedbackCreate, FeedbackOut
 from .seed import seed_database
 
@@ -55,6 +55,7 @@ app.include_router(meetings.router)
 app.include_router(action_items.router)
 app.include_router(segments.router)
 app.include_router(calendar.router)
+app.include_router(chats.router)
 
 
 @app.get("/api/health")

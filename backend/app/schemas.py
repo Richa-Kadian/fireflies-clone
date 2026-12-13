@@ -66,14 +66,19 @@ class TranscriptSegmentOut(BaseModel):
 
 
 class ActionItemCreate(BaseModel):
-    text: str
+    text: str = Field(..., min_length=1)
+    description: Optional[str] = None
+    status: Optional[str] = "todo"
     assignee: Optional[str] = None
     due_date: Optional[str] = None
     is_completed: bool = False
+    meeting_id: Optional[int] = None
 
 
 class ActionItemUpdate(BaseModel):
     text: Optional[str] = None
+    description: Optional[str] = None
+    status: Optional[str] = None
     assignee: Optional[str] = None
     due_date: Optional[str] = None
     is_completed: Optional[bool] = None
@@ -81,8 +86,11 @@ class ActionItemUpdate(BaseModel):
 
 class ActionItemOut(BaseModel):
     id: int
-    meeting_id: int
+    meeting_id: Optional[int] = None
+    meeting_title: Optional[str] = None
     text: str
+    description: Optional[str] = None
+    status: str = "todo"
     assignee: Optional[str] = None
     due_date: Optional[str] = None
     is_completed: bool
@@ -240,6 +248,7 @@ class ScheduledMeetingUpdate(BaseModel):
     duration_minutes: Optional[int] = Field(default=None, ge=5, le=480)
     meeting_link: Optional[str] = Field(default=None, max_length=512)
     participants_text: Optional[str] = None
+    talking_points: Optional[str] = None
     status: Optional[str] = Field(default=None, max_length=40)
 
 
@@ -250,7 +259,83 @@ class ScheduledMeetingOut(BaseModel):
     duration_minutes: int
     meeting_link: Optional[str] = None
     participants_text: Optional[str] = None
+    talking_points: Optional[str] = None
     status: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ChatMessageOut(BaseModel):
+    id: int
+    conversation_id: int
+    role: str
+    content: str
+    citations: List[dict] = []
+    meeting_id: Optional[int] = None
+    meeting_title: Optional[str] = None
+    created_at: datetime
+
+
+class ChatConversationSummaryOut(BaseModel):
+    id: int
+    title: str
+    meeting_id: Optional[int] = None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ChatConversationOut(ChatConversationSummaryOut):
+    messages: List[ChatMessageOut] = []
+
+
+class ChatCreateRequest(BaseModel):
+    question: str = Field(..., min_length=1)
+    meeting_id: Optional[int] = None
+
+
+class ChatMessageCreateRequest(BaseModel):
+    question: str = Field(..., min_length=1)
+    meeting_id: Optional[int] = None
+
+
+class DailyBriefConfigUpdate(BaseModel):
+    enabled: Optional[bool] = None
+    trigger_mode: Optional[str] = None
+    frequency: Optional[str] = None
+    schedule_time: Optional[str] = None
+    scope: Optional[str] = None
+    send_to_email: Optional[bool] = None
+    send_to_slack: Optional[bool] = None
+
+
+class DailyBriefConfigOut(BaseModel):
+    id: int
+    enabled: bool
+    trigger_mode: str
+    frequency: str
+    schedule_time: str
+    scope: str
+    send_to_email: bool
+    send_to_slack: bool
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class DemoBotCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=160)
+    role: str = Field(default="Account Executive", max_length=80)
+    prompt: str = Field(..., min_length=1)
+
+
+class DemoBotOut(BaseModel):
+    id: int
+    name: str
+    role: str
+    prompt: str
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

@@ -135,12 +135,12 @@ function CalendarContent() {
   };
 
   return (
-    <AppShell pageTitle="Calendar" hideMobileHeader>
-      <div className="flex-1 overflow-y-auto bg-[var(--bg-canvas)]">
-        <div className="max-w-2xl mx-auto px-4 py-4 md:py-8 space-y-5">
+    <AppShell pageTitle="Scheduler" compactRail homeHeader hideMobileHeader>
+      <div className="flex-1 overflow-y-auto bg-gradient-to-b from-white via-[#F9FAFB] to-[#F3F4F6] dark:from-[#111114] dark:via-[#111114] dark:to-[#15141C]">
+        <div className="max-w-3xl mx-auto px-4 sm:px-8 py-6 md:py-12 space-y-10">
           {/* Mobile Header */}
-          <div className="md:hidden flex items-center justify-between">
-            <h1 className="text-xl font-bold text-[var(--text-primary)]">Calendar</h1>
+          <div className="sm:hidden flex items-center justify-between">
+            <h1 className="text-xl font-bold text-[var(--text-primary)]">Scheduler</h1>
             <Link
               href="/profile?from=%2Fcalendar"
               aria-label="Open Profile"
@@ -150,54 +150,66 @@ function CalendarContent() {
             </Link>
           </div>
 
-          {/* Claim Your Booking Link Hero (matching Image 2) */}
-          <section className="rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-6 text-center space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--bg-subtle)] text-xs text-[var(--text-secondary)]">
+          {/* Full-Page Booking-Link Setup Hero (matching app.fireflies.ai/scheduler) */}
+          <section className="py-4 sm:py-8 text-center space-y-5">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#EAECF0] dark:border-[#27272C] bg-white dark:bg-[#1B1B20] text-xs text-slate-600 dark:text-zinc-300 shadow-2xs">
               <Calendar className="w-3.5 h-3.5 text-[#3B82F6]" />
-              <span>richa@acme.io</span>
+              <span>richa@acme.io (Demo)</span>
             </div>
 
-            <div className="space-y-1.5">
-              <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
+            <div className="space-y-2">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111827] dark:text-white">
                 Claim Your Booking Link
-              </h2>
-              <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto leading-relaxed">
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
                 It&apos;s free and only takes a minute to set up. Connect your calendar to get
                 started.
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setProviderModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#6E4AFF] hover:bg-[#5B45F8] text-white text-xs font-semibold shadow-sm transition"
-            >
-              <span>Get Started</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setProviderModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#6E4AFF] hover:bg-[#5B45F8] text-white text-xs font-semibold shadow-sm transition"
+              >
+                <span>Get Started</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-[#E5E7EB] dark:border-[#2A2A30] bg-white dark:bg-[#1B1B20] hover:border-[#6E4AFF] text-xs font-medium text-[#111827] dark:text-zinc-100 transition"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Local Schedule</span>
+              </button>
+            </div>
 
-            <p className="text-[11px] text-[var(--text-muted)]">
-              Read only, Fireflies asks before it writes anything.
+            <p className="text-[11px] text-slate-400 dark:text-zinc-500">
+              Read only — Fireflies asks before it writes anything.
             </p>
 
-            {/* Mini Tue / Wed / Thu Preview Card */}
-            <div className="max-w-xs mx-auto rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] p-3 space-y-2 text-[11px] text-[var(--text-muted)]">
-              <div className="grid grid-cols-3 gap-2 font-medium">
+            {/* Calendar Illustration & Fred Mascot */}
+            <div className="max-w-sm mx-auto rounded-2xl border border-[#EAECF0] dark:border-[#27272C] bg-white/80 dark:bg-[#17171C]/90 p-4 space-y-3 text-[11px] text-slate-500 dark:text-zinc-400 shadow-sm">
+              <div className="grid grid-cols-3 gap-2 font-medium text-[#111827] dark:text-zinc-200">
                 <span>Tue</span>
                 <span>Wed</span>
                 <span>Thu</span>
               </div>
               <div className="grid grid-cols-3 gap-2">
-                <div className="h-3 rounded bg-[var(--bg-muted)]" />
-                <div className="h-3 rounded bg-[var(--bg-muted)]" />
-                <div className="h-3 rounded bg-[var(--bg-muted)]" />
-                <div className="h-3 rounded bg-[var(--bg-muted)]" />
-                <div className="h-3 rounded bg-[#6E4AFF]/30" />
-                <div className="h-3 rounded bg-[var(--bg-muted)]" />
+                <div className="h-3.5 rounded bg-slate-100 dark:bg-[#222229]" />
+                <div className="h-3.5 rounded bg-slate-100 dark:bg-[#222229]" />
+                <div className="h-3.5 rounded bg-slate-100 dark:bg-[#222229]" />
+                <div className="h-3.5 rounded bg-slate-100 dark:bg-[#222229]" />
+                <div className="h-3.5 rounded bg-[#6E4AFF]/35 border border-[#6E4AFF]/50" />
+                <div className="h-3.5 rounded bg-slate-100 dark:bg-[#222229]" />
               </div>
-              <div className="flex items-center justify-center gap-1.5 pt-1 text-[var(--text-secondary)]">
-                <Bot className="w-3.5 h-3.5 text-[#6E4AFF]" />
-                <span>Fred suggests 1:00 PM</span>
+              <div className="flex items-center justify-center gap-2 pt-1 text-xs text-slate-600 dark:text-zinc-300">
+                <span className="w-6 h-6 rounded-full bg-[#6E4AFF]/15 text-[#6E4AFF] flex items-center justify-center">
+                  <Bot className="w-3.5 h-3.5" />
+                </span>
+                <span>Fred suggests 1:00 PM · Demo Preview</span>
               </div>
             </div>
           </section>
@@ -414,7 +426,7 @@ function CalendarContent() {
           >
             <div className="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between">
               <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                Schedule Meeting
+                Connect Calendar (Demo)
               </h3>
               <button
                 type="button"
@@ -428,8 +440,9 @@ function CalendarContent() {
 
             <div className="p-5 space-y-3">
               <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                Your AI Notetaker will be invited to the calendar meeting to record, transcribe and
-                summarize.
+                External Google/Outlook calendar OAuth is a demo placeholder here. Choose a
+                provider below to open the local SQLite scheduler (auto-joining live calls is
+                simulated).
               </p>
 
               <button

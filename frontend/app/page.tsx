@@ -12,7 +12,6 @@ import {
   FolderOpen,
   Hash,
   MessageSquare,
-  MessageSquareText,
   Plus,
   Search,
   Trash2,
@@ -87,6 +86,29 @@ function MeetingsLibraryContent() {
   const [deleteTarget, setDeleteTarget] = useState<MeetingListItem | null>(null);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [channelSheetOpen, setChannelSheetOpen] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+
+  const toggleSelectMeeting = (id: number) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectGroup = (ids: number[]) => {
+    const allSelected = ids.every((id) => selectedIds.includes(id));
+    setSelectedIds((prev) =>
+      allSelected ? prev.filter((id) => !ids.includes(id)) : Array.from(new Set([...prev, ...ids]))
+    );
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    const count = selectedIds.length;
+    await Promise.all(selectedIds.map((id) => api.deleteMeeting(id).catch(() => {})));
+    setMeetings((prev) => prev.filter((m) => !selectedIds.includes(m.id)));
+    setSelectedIds([]);
+    toast(`Deleted ${count} selected meeting${count === 1 ? "" : "s"}`);
+  };
 
   const fetchMeetings = useCallback(async () => {
     setLoading(true);
@@ -182,10 +204,22 @@ function MeetingsLibraryContent() {
     setDateFrom("");
     setDateTo("");
     setViewFilter("all");
-    if (urlTag) router.push("/");
+    setSort("newest");
+    setSelectedIds([]);
+    if (urlTag || window.location.search) {
+      router.replace("/");
+    }
   };
 
-  const hasActiveFilters = Boolean(search || participantFilter || dateFrom || dateTo || urlTag || viewFilter !== "all");
+  const hasActiveFilters = Boolean(
+    search ||
+      participantFilter ||
+      dateFrom ||
+      dateTo ||
+      urlTag ||
+      viewFilter !== "all" ||
+      sort !== "newest"
+  );
 
   const filteredChannels = CHANNELS.filter((c) =>
     c.toLowerCase().includes(channelQuery.trim().toLowerCase())
@@ -242,6 +276,30 @@ function MeetingsLibraryContent() {
               )}
             </div>
           )}
+
+          {/* Mobile All | Hosted | Shared toggle */}
+          <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] p-0.5 text-xs font-medium">
+            {(
+              [
+                { id: "all", label: "All" },
+                { id: "mine", label: "Hosted" },
+                { id: "shared", label: "Shared" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setViewFilter(opt.id)}
+                className={`px-3 py-1 rounded-md transition ${
+                  viewFilter === opt.id
+                    ? "bg-[var(--bg-surface)] text-[#6E4AFF] font-semibold shadow-2xs"
+                    : "text-[var(--text-muted)]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
@@ -532,6 +590,15 @@ function MeetingsLibraryContent() {
                   className="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-[#F9FAFB] dark:bg-slate-950 text-xs"
                 />
               </div>
+              <div className="sm:col-span-3 flex justify-end">
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="text-xs font-medium text-slate-500 hover:text-[#5B45F8] underline"
+                >
+                  Reset filters
+                </button>
+              </div>
             </div>
           )}
 
@@ -554,6 +621,30 @@ function MeetingsLibraryContent() {
             </div>
           )}
 
+          {selectedIds.length > 0 && (
+            <div className="rounded-xl border border-[#6E4AFF]/40 bg-[#F1EFFD] dark:bg-[#23203A] px-4 py-2.5 flex items-center justify-between text-xs">
+              <span className="font-semibold text-[#5B45F8] dark:text-[#9F8CFF]">
+                {selectedIds.length} meeting{selectedIds.length === 1 ? "" : "s"} selected
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds([])}
+                  className="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-secondary)] font-medium"
+                >
+                  Clear
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBulkDelete}
+                  className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold"
+                >
+                  Delete Selected
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Date-Grouped Meeting Rows (matching notebook_3.png) */}
           {loading ? (
             <div className="space-y-3">
@@ -565,29 +656,59 @@ function MeetingsLibraryContent() {
               ))}
             </div>
           ) : groupedByDate.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-12 text-center">
-              <MessageSquareText className="w-9 h-9 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
-              <h3 className="text-sm font-semibold">No meetings found</h3>
-              <p className="text-xs text-slate-500 mt-1">
-                Try adjusting your filters or click Capture to add a meeting.
-              </p>
+            <div className="rounded-2xl border border-dashed border-slate-300 dark:border-[#2A2A32] bg-white dark:bg-[#141418] p-10 text-center space-y-4">
+              <div className="max-w-xs mx-auto space-y-2 opacity-75">
+                {["K", "A", "R"].map((initial, idx) => (
+                  <div
+                    key={initial}
+                    className={`rounded-xl border border-[#EAECF0] dark:border-[#2A2A32] px-3 py-2 flex items-center gap-2.5 ${
+                      idx === 1 ? "scale-105 bg-slate-50 dark:bg-[#1A1A20]" : ""
+                    }`}
+                  >
+                    <span className="w-6 h-6 rounded-md bg-slate-200 dark:bg-[#24242C] text-[10px] font-bold flex items-center justify-center">
+                      {initial}
+                    </span>
+                    <div className="flex-1 space-y-1">
+                      <div className="h-2 w-3/4 rounded bg-slate-200 dark:bg-[#24242C]" />
+                      <div className="h-1.5 w-1/2 rounded bg-slate-100 dark:bg-[#1F1F26]" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-[#111827] dark:text-white">
+                  Looks like you haven&apos;t recorded a meeting yet
+                </h3>
+                <p className="text-xs text-slate-500 mt-1">
+                  Once you capture or upload a meeting, it&apos;ll show up right here.
+                </p>
+              </div>
               <button
                 onClick={() => setCreateOpen(true)}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#5B45F8] text-white text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#6E4AFF] hover:bg-[#5B45F8] text-white text-xs font-semibold"
               >
                 <Plus className="w-3.5 h-3.5" />
-                Capture Meeting
+                Capture
               </button>
             </div>
           ) : (
             <div className="space-y-5">
-              {groupedByDate.map((group, groupIdx) => (
+              {groupedByDate.map((group, groupIdx) => {
+                const groupIds = group.items.map((m) => m.id);
+                const allGroupSelected = groupIds.every((id) => selectedIds.includes(id));
+                return (
                 <div key={group.dateLabel} className="space-y-2">
                   <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 px-1">
-                    <div className="flex items-center gap-2">
-                      <span className="w-3.5 h-3.5 rounded border border-slate-300 dark:border-slate-700 inline-block" />
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={allGroupSelected}
+                        onChange={() => toggleSelectGroup(groupIds)}
+                        aria-label={`Select all meetings in ${group.dateLabel}`}
+                        className="w-3.5 h-3.5 rounded accent-[#6E4AFF]"
+                      />
                       <span>{group.dateLabel}</span>
-                    </div>
+                    </label>
                     {groupIdx === 0 && (
                       <button
                         type="button"
@@ -603,12 +724,24 @@ function MeetingsLibraryContent() {
                   <div className="space-y-2">
                     {group.items.map((meeting) => {
                       const hostColor = meeting.participants[0]?.avatar_color || "#5B45F8";
+                      const isChecked = selectedIds.includes(meeting.id);
                       return (
                         <div
                           key={meeting.id}
-                          className="group rounded-xl border border-[#EAECF0] dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3.5 hover:border-[#C7D2FE] dark:hover:border-indigo-700 hover:shadow-xs transition flex items-center justify-between gap-4"
+                          className={`group rounded-xl border bg-white dark:bg-slate-900 px-4 py-3.5 hover:border-[#C7D2FE] dark:hover:border-indigo-700 hover:shadow-xs transition flex items-center justify-between gap-4 ${
+                            isChecked
+                              ? "border-[#6E4AFF] ring-1 ring-[#6E4AFF]/30"
+                              : "border-[#EAECF0] dark:border-slate-800"
+                          }`}
                         >
-                          <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                          <div className="flex items-start gap-3 min-w-0 flex-1">
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() => toggleSelectMeeting(meeting.id)}
+                              aria-label={`Select ${meeting.title}`}
+                              className="w-3.5 h-3.5 mt-3 rounded accent-[#6E4AFF] shrink-0"
+                            />
                             {/* Square Monogram Badge */}
                             <div
                               style={{ backgroundColor: hostColor }}
@@ -690,7 +823,8 @@ function MeetingsLibraryContent() {
                     })}
                   </div>
                 </div>
-              ))}
+                );
+              })}
 
               <p className="text-center text-xs text-slate-400 dark:text-zinc-500 pt-2 pb-4">
                 You&apos;ve reached the end of your meetings.

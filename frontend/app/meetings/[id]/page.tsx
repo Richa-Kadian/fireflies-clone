@@ -177,6 +177,8 @@ function MeetingDetailContent() {
   const [newActionDue, setNewActionDue] = useState("");
   const [editingActionId, setEditingActionId] = useState<number | null>(null);
   const [editingActionText, setEditingActionText] = useState("");
+  const [editingActionAssignee, setEditingActionAssignee] = useState("");
+  const [editingActionDue, setEditingActionDue] = useState("");
 
   // Segment inline edit & comment/soundbite
   const [editingSegId, setEditingSegId] = useState<number | null>(null);
@@ -412,9 +414,18 @@ function MeetingDetailContent() {
   };
 
   const handleSaveActionEdit = async (itemId: number) => {
-    if (!meeting || !editingActionText.trim()) return;
+    if (!meeting) return;
+    const trimmedTitle = editingActionText.trim();
+    if (!trimmedTitle) {
+      toast("Action item title cannot be empty.", "error");
+      return;
+    }
     try {
-      const updated = await api.updateActionItem(itemId, { text: editingActionText.trim() });
+      const updated = await api.updateActionItem(itemId, {
+        text: trimmedTitle,
+        assignee: editingActionAssignee.trim(),
+        due_date: editingActionDue.trim(),
+      });
       setMeeting({
         ...meeting,
         action_items: meeting.action_items.map((a) => (a.id === itemId ? updated : a)),
@@ -1220,26 +1231,50 @@ function MeetingDetailContent() {
 
                           <div className="flex-1 min-w-0">
                             {editingActionId === item.id ? (
-                              <div className="flex items-center gap-2">
+                              <div className="space-y-2">
                                 <input
                                   type="text"
+                                  aria-label="Edit action item title"
                                   value={editingActionText}
                                   onChange={(e) => setEditingActionText(e.target.value)}
-                                  className="flex-1 px-2.5 py-1 rounded border border-[#5B45F8] bg-white dark:bg-slate-950 text-xs"
+                                  placeholder="Action item title *"
+                                  className="w-full px-2.5 py-1.5 rounded border border-[#5B45F8] bg-white dark:bg-slate-950 text-xs"
                                   autoFocus
                                 />
-                                <button
-                                  onClick={() => handleSaveActionEdit(item.id)}
-                                  className="p-1 text-emerald-600"
-                                >
-                                  <Check className="w-4 h-4" />
-                                </button>
-                                <button
-                                  onClick={() => setEditingActionId(null)}
-                                  className="p-1 text-slate-400"
-                                >
-                                  <X className="w-4 h-4" />
-                                </button>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <input
+                                    type="text"
+                                    aria-label="Edit action item assignee"
+                                    value={editingActionAssignee}
+                                    onChange={(e) => setEditingActionAssignee(e.target.value)}
+                                    placeholder="Assignee (optional)"
+                                    className="flex-1 min-w-[110px] px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs"
+                                  />
+                                  <input
+                                    type="text"
+                                    aria-label="Edit action item due date"
+                                    value={editingActionDue}
+                                    onChange={(e) => setEditingActionDue(e.target.value)}
+                                    placeholder="Due date (e.g., 2026-12-20)"
+                                    className="w-40 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs"
+                                  />
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSaveActionEdit(item.id)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#5B45F8] hover:bg-[#4F39E8] text-white text-xs font-medium"
+                                  >
+                                    <Check className="w-3.5 h-3.5" /> Save
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingActionId(null)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                  >
+                                    <X className="w-3.5 h-3.5" /> Cancel
+                                  </button>
+                                </div>
                               </div>
                             ) : (
                               <>
@@ -1265,6 +1300,8 @@ function MeetingDetailContent() {
                               onClick={() => {
                                 setEditingActionId(item.id);
                                 setEditingActionText(item.text);
+                                setEditingActionAssignee(item.assignee || "");
+                                setEditingActionDue(item.due_date || "");
                               }}
                               title="Edit task"
                               aria-label="Edit task"

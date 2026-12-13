@@ -72,9 +72,10 @@ export default function NotificationsControl() {
       >
         <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
-          <span className="min-w-[14px] h-[14px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center absolute -top-0.5 -right-0.5">
-            {unreadCount > 9 ? "9+" : unreadCount}
-          </span>
+          <span
+            aria-label={`${unreadCount} unread notifications`}
+            className="w-2 h-2 rounded-full bg-[#EF4444] ring-2 ring-white dark:ring-[#121215] absolute top-1 right-1"
+          />
         )}
       </button>
 

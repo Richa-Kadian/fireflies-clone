@@ -154,7 +154,7 @@ npm run dev
 
 ## Testing & Verification
 
-- **Backend (`cd backend && .\venv\Scripts\pytest.exe -v`):** **7/7 tests passing** in `backend/tests/test_api.py` (`test_seed_idempotency`, `test_full_meeting_lifecycle`, `test_upload_txt_vtt_json_formats`, `test_media_upload_streaming_and_named_action_extraction`, `test_validation_errors_and_demo_reset`, `test_nitin_coding_competition_summary_and_regeneration`, `test_scheduled_meetings_crud`), 0 warnings.
+- **Backend (`cd backend && .\venv\Scripts\pytest.exe -v`):** **9/9 tests passing** in `backend/tests/test_api.py` (`test_seed_idempotency`, `test_full_meeting_lifecycle`, `test_upload_txt_vtt_json_formats`, `test_media_upload_streaming_and_named_action_extraction`, `test_validation_errors_and_demo_reset`, `test_nitin_coding_competition_summary_and_regeneration`, `test_scheduled_meetings_crud`, `test_action_item_extraction_accuracy_and_dedup`, `test_chat_persistence_and_context_routing`).
 - **Backend Restart Persistence:** Verified across 3 `uvicorn` restarts using an isolated SQLite DB (`0` duplicate seeds, `0` orphaned rows after cascade delete).
 - **Frontend (`cd frontend && npx tsc --noEmit && npm run lint && npm run build`):** Passed with 0 TypeScript errors, 0 ESLint errors/warnings, and clean production build across `/`, `/home`, `/profile`, `/calendar`, `/analytics`, `/ai-skills`, `/meetings/[id]`, `/integrations`, and `/settings`.
 - **Browser E2E QA (Playwright):** Verified at `360×800`, `390×844`, `430×932` mobile and `1440×900` desktop viewports with 0 console errors and 0 failed `/api/` requests, covering Home, Personal Assistant drawers, Capture bottom sheet, Mobile Notebook, Profile, Calendar CRUD, Analytics, AI Skills, Notifications, Notepad sync, and shared data consistency.
